@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: rikkeipay-assistant
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:sk-placeholder}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+# OpenTelemetry OTLP Exporter Configuration
+otel:
+  exporter:
+    otlp:
+      endpoint: http://localhost:3000/api/public/otel/v1/traces
+      headers:
+        # Basic Auth for Langfuse OTLP ingest (base64 of publicKey:secretKey)
+        Authorization: "Basic cGstMTIzNDpzay01Njc4"
+      timeout: 10s
+  bsp:
+    # Batch Span Processor configurations for non-blocking and safe exporting
+    max-queue-size: 2048 # Maximum queue size in RAM. Spans are dropped if this is exceeded.
+    schedule-delay: 5000 # Delay interval (ms) between batch exports.
+    max-export-batch-size: 512 # Maximum number of spans per batch.
+    export-timeout: 30000 # Timeout for each batch export (ms).
